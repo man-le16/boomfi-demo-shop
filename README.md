@@ -20,6 +20,8 @@ curl -X POST "$BOOMFI_API_BASE/checkout/origins" \
   -d '{"origin":"http://localhost:3000"}'
 ```
 
+**3. Allow your IP.** The API key must be added to the IP allow list before use, otherwise every call returns `403 Forbidden.`
+
 ## Run
 
 ```bash

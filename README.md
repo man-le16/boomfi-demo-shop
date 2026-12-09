@@ -15,7 +15,7 @@ ON CONFLICT (org_id, feature) DO UPDATE SET enabled = true, updated_at = now();
 **2. Register the shop origin.** Without it you get `origin_not_registered`.
 
 ```bash
-curl -X POST https://mapi-test.boomfi.xyz/v1/checkout/origins \
+curl -X POST "$BOOMFI_API_BASE/checkout/origins" \
   -H "X-API-KEY: $BOOMFI_API_KEY" -H "Content-Type: application/json" \
   -d '{"origin":"http://localhost:3000"}'
 ```
@@ -28,7 +28,7 @@ cp .env.example .env     # set BOOMFI_API_KEY (TEST key of that org)
 npm run dev              # http://localhost:3000
 ```
 
-`BOOMFI_API_BASE` defaults to `https://mapi-test.boomfi.xyz/v1`. `PUBLIC_URL` must equal the registered origin.
+`BOOMFI_API_BASE` (the API URL) and `PUBLIC_URL` are set in `.env`. `PUBLIC_URL` must equal the registered origin.
 
 ## API calls
 

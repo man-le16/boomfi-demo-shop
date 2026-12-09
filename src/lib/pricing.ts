@@ -1,6 +1,6 @@
 export const CURRENCY = "USD";
-export const FREE_SHIPPING_OVER_CENTS = 5000;
-export const SHIPPING_CENTS = 499;
+export const FREE_SHIPPING_OVER_CENTS = 100;
+export const SHIPPING_CENTS = 10;
 
 export const shippingFor = (subtotalCents: number) => (subtotalCents >= FREE_SHIPPING_OVER_CENTS ? 0 : SHIPPING_CENTS);
 

@@ -12,7 +12,7 @@ export const products: Product[] = [
     tagline: "Classic fit, premium cotton",
     description:
       "Our best seller. A 220 gsm combed cotton tee with a screen-printed alpine ridge line. Pre-shrunk, with a reinforced collar that keeps its shape wash after wash.",
-    priceCents: 2499,
+    priceCents: 10,
     colorName: "Jet Black",
     color: "#15151a",
     ink: "#f4f4f6",
@@ -30,7 +30,7 @@ export const products: Product[] = [
     tagline: "Soft, breathable, everyday wear",
     description:
       "Light and airy 180 gsm cotton with a hand-drawn sun setting over layered waves. Water-based inks, so the print stays soft to the touch.",
-    priceCents: 2499,
+    priceCents: 20,
     colorName: "Cloud White",
     color: "#f6f6f8",
     ink: "#e08a4a",
@@ -47,7 +47,7 @@ export const products: Product[] = [
     tagline: "Nature-inspired, relaxed fit",
     description:
       "A relaxed, slightly boxy cut in deep forest green with a tonal pine print. Made from 100% organic cotton.",
-    priceCents: 2699,
+    priceCents: 30,
     colorName: "Forest Green",
     color: "#1f4a37",
     ink: "#b7cdbd",
@@ -65,7 +65,7 @@ export const products: Product[] = [
     tagline: "Modern look, ultra-comfortable",
     description:
       "Warm sand-coloured tee with a layered mesa landscape and a low sun. Ultra-soft ring-spun cotton that feels broken in from day one.",
-    priceCents: 2499,
+    priceCents: 50,
     colorName: "Sand",
     color: "#ede4d3",
     ink: "#c4553a",
@@ -82,7 +82,7 @@ export const products: Product[] = [
     tagline: "Deep navy, flowing lines",
     description:
       "Midnight navy with a minimal line-art swell across the chest. A mid-weight 200 gsm cotton that drapes well and does not go see-through.",
-    priceCents: 2599,
+    priceCents: 10,
     colorName: "Navy",
     color: "#1b2a4a",
     ink: "#8fb8e8",
@@ -99,7 +99,7 @@ export const products: Product[] = [
     tagline: "For late-night coders and stargazers",
     description:
       "Charcoal tee with a crescent moon and a scatter of stars. Glow-free, but it does get a lot of compliments after dark.",
-    priceCents: 2799,
+    priceCents: 20,
     colorName: "Charcoal",
     color: "#34363d",
     ink: "#f3d98b",
@@ -116,7 +116,7 @@ export const products: Product[] = [
     tagline: "A breton stripe, simplified",
     description:
       "Crisp white with three hand-spaced navy stripes. The kind of tee that goes with everything and still looks like you tried.",
-    priceCents: 2299,
+    priceCents: 30,
     colorName: "White / Navy",
     color: "#f7f7f5",
     ink: "#27406b",
@@ -133,7 +133,7 @@ export const products: Product[] = [
     tagline: "70s rays, modern fabric",
     description:
       "Mustard yellow with a banded sunrise in rust and cream. Garment-dyed for a lived-in, slightly faded finish.",
-    priceCents: 2699,
+    priceCents: 50,
     colorName: "Mustard",
     color: "#d9a431",
     ink: "#7a2f1d",
@@ -151,7 +151,7 @@ export const products: Product[] = [
     tagline: "Heather grey, twin summits",
     description:
       "A heathered grey tee with two overlapping peaks in black and white. Soft tri-blend fabric with a slight stretch.",
-    priceCents: 2499,
+    priceCents: 10,
     colorName: "Heather Grey",
     color: "#b9bcc4",
     ink: "#24262b",
@@ -168,7 +168,7 @@ export const products: Product[] = [
     tagline: "The blank that does it all",
     description:
       "No print, no fuss. A heavyweight 240 gsm crew neck in off-white with a tidy tag-free neck label.",
-    priceCents: 1999,
+    priceCents: 20,
     colorName: "Off White",
     color: "#efece4",
     ink: "#efece4",
@@ -186,7 +186,7 @@ export const products: Product[] = [
     tagline: "Rust red, one very angry volcano",
     description:
       "Burnt rust with a stylised volcano and a ribbon of molten orange. Garment-washed for a vintage feel.",
-    priceCents: 2799,
+    priceCents: 30,
     colorName: "Rust",
     color: "#9c3f26",
     ink: "#2b1510",
@@ -203,7 +203,7 @@ export const products: Product[] = [
     tagline: "Soft purple, quiet florals",
     description:
       "A pale lavender tee with a single line-drawn bloom. Feels as light as it looks, and the colour does not fade in the wash.",
-    priceCents: 2599,
+    priceCents: 50,
     colorName: "Lavender",
     color: "#cfc3ea",
     ink: "#4b2f8f",

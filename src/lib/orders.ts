@@ -25,11 +25,18 @@ function store(): Map<string, Order> {
   return g.__teestoreOrders;
 }
 
+const MAX_ORDERS = 200;
+
 function persist() {
+  const orders = store();
+  if (orders.size > MAX_ORDERS) {
+    const oldest = [...orders.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(0, orders.size - MAX_ORDERS);
+    for (const o of oldest) orders.delete(o.id);
+  }
   // Best effort: a prototype, not a database. A read-only disk just means orders die with the process.
   try {
     mkdirSync(DIR, { recursive: true });
-    writeFileSync(FILE, JSON.stringify([...store().values()]));
+    writeFileSync(FILE, JSON.stringify([...orders.values()]));
   } catch {
     /* ignore */
   }

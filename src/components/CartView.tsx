@@ -1,8 +1,9 @@
 "use client";
 
+import { init } from "@boomfi-sdk/connect-web";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { startCheckout } from "@/app/actions";
+import { hasPayment, startCheckout } from "@/app/actions";
 import { productById } from "@/catalog";
 import { CURRENCY, FREE_SHIPPING_OVER_CENTS, shippingFor, usd } from "@/lib/pricing";
 import { TrashIcon } from "./Icons";
@@ -12,13 +13,17 @@ import { btnBlock, btnLg, btnPrimary, h2, notice, noticeError, panel, section, w
 
 const smallStepBtn = "h-8 w-8 text-lg";
 
-export function CartView({ cancelled }: { cancelled: boolean }) {
+type OpenedCheckout = { clientSecret: string; orderId: string; cart: unknown };
+
+export function CartView() {
   const { cart, subtotalCents, setQty, remove } = useShop();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const inFlight = useRef(false); // state updates are async, a ref stops a double click
+  const [unfinished, setUnfinished] = useState<OpenedCheckout | null>(null);
+  const resumable = unfinished?.cart === cart ? unfinished : null; // a changed cart needs a new session
 
-  // Coming back from the hosted page with Back restores this page from the bfcache.
+  // Coming back from the order page with Back restores this page from the bfcache.
   useEffect(() => {
     const reset = (e: PageTransitionEvent) => {
       if (e.persisted) {
@@ -37,26 +42,46 @@ export function CartView({ cancelled }: { cancelled: boolean }) {
   const shipping = lines.length === 0 ? 0 : shippingFor(subtotalCents);
   const total = subtotalCents + shipping;
 
+  const ready = () => {
+    inFlight.current = false;
+    setBusy(false);
+  };
+
+  const openCheckout = (opened: OpenedCheckout) => {
+    init({ environment: "test" }).open({
+      clientSecret: opened.clientSecret,
+      onClose: async (event) => {
+        // event.resumable: a payment was started and has not finished.
+        if (!event.resumable && (await hasPayment(opened.orderId))) {
+          window.location.assign(`/order/${opened.orderId}`);
+          return;
+        }
+        setUnfinished(event.resumable ? opened : null);
+        ready();
+      },
+      onError: ({ message }) => setError(message),
+    });
+  };
+
   const checkout = async () => {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
     setError("");
+    if (resumable) return openCheckout(resumable);
     const result = await startCheckout({ items: cart });
     if ("error" in result) {
       setError(result.error);
-      setBusy(false);
-      inFlight.current = false;
+      ready();
       return;
     }
-    window.location.assign(result.url); // the BoomFi hosted checkout
+    openCheckout({ ...result, cart });
   };
 
   if (lines.length === 0) {
     return (
       <div className={`${wrap} ${section}`}>
         <h2 className={h2}>Your cart</h2>
-        {cancelled && <div className={notice}>Checkout cancelled. Your cart is still here.</div>}
         <div className={notice}>
           Your cart is empty. <Link href="/shop" className="text-brand underline">Find a T-shirt</Link>
         </div>
@@ -67,7 +92,6 @@ export function CartView({ cancelled }: { cancelled: boolean }) {
   return (
     <div className={`${wrap} ${section}`}>
       <h2 className={h2}>Your cart</h2>
-      {cancelled && <div className={notice}>You left the checkout. Your cart is unchanged, try again whenever you like.</div>}
       <div className="mt-5 grid items-start gap-8 lg:grid-cols-[1fr_380px]">
         <div>
           {lines.map(({ p, size, quantity }) => (
@@ -118,12 +142,20 @@ export function CartView({ cancelled }: { cancelled: boolean }) {
             </span>
           </div>
           <button className={`${btnPrimary} ${btnLg} ${btnBlock}`} disabled={busy} onClick={checkout}>
-            {busy ? "Opening checkout..." : "Checkout with BoomFi"}
+            {busy ? "Opening checkout..." : resumable ? "Continue payment" : "Checkout with BoomFi"}
           </button>
+          {resumable && (
+            <p className="mt-2.5 text-sm text-muted">
+              Payment not finished. Already sent it?{" "}
+              <Link href={`/order/${resumable.orderId}`} className="text-brand underline">
+                Check the order
+              </Link>
+            </p>
+          )}
           {error && <div className={noticeError}>{error}</div>}
           <ol className="mt-[18px] list-decimal pl-[18px] text-sm leading-relaxed text-muted">
             <li>Our server opens a checkout session for this cart.</li>
-            <li>You pay on the BoomFi hosted checkout (TEST).</li>
+            <li>You pay in the BoomFi checkout on this page (TEST).</li>
             <li>The session completes and we fulfil the order.</li>
           </ol>
         </aside>

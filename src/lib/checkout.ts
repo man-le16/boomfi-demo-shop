@@ -51,13 +51,15 @@ export function sessionRequest(order: Order, publicUrl: string): CreateSessionRe
     line_items.push({ name: "Shipping", unit_amount: money(order.shippingCents), quantity: 1, currency: order.currency });
   }
   return {
-    ui_mode: "Hosted",
+    ui_mode: "Embedded",
+    allowed_origin: publicUrl,
     amount: money(order.totalCents),
     currency: order.currency,
     line_items,
     customer_reference: order.customerReference,
     reference: order.id,
-    success_url: `${publicUrl}/order/${order.id}`,
-    cancel_url: `${publicUrl}/cart?cancelled=1`,
+    return_url: `${publicUrl}/order/${order.id}`,
+    // success_url: `${publicUrl}/order/${order.id}`,
+    // cancel_url: `${publicUrl}/cart?cancelled=1`,
   };
 }

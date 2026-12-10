@@ -13,14 +13,14 @@ export interface LineItemRequest {
 }
 
 export interface CreateSessionRequest {
-  ui_mode: "Hosted";
+  ui_mode: "Embedded";
+  allowed_origin: string; // the page that frames the checkout
   amount: string;
   currency: string;
   line_items: LineItemRequest[];
   customer_reference: string;
   reference: string; // our order id: repeating a create with the same reference is idempotent
-  success_url: string;
-  cancel_url: string;
+  return_url: string; // where an exchange sends the payer back
 }
 
 export interface Session {
@@ -33,8 +33,8 @@ export interface Session {
   reference?: string;
   payment_id?: string;
   completed_at?: string;
-  // Hosted create response only, and only once: the checkout page to send the payer to.
-  url?: string;
+  // Create response only, and only once: what the browser SDK opens the checkout with.
+  client_secret?: string;
 }
 
 export class BoomfiError extends Error {

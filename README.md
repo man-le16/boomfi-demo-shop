@@ -1,6 +1,6 @@
 # TeeStore: BoomFi checkout session demo
 
-A demo T-shirt shop that pays through a BoomFi **checkout session** (embedded UI) on TEST. Next.js 16 + React 19 + Tailwind 4. Prototype only.
+A demo T-shirt shop that pays through a BoomFi **checkout session** on TEST, either embedded or hosted (picked on the cart page). Next.js 16 + React 19 + Tailwind 4. Prototype only.
 
 ## One-time setup
 
@@ -38,8 +38,13 @@ Made by the Next.js server, never the browser (the key stays server-side). The b
 
 | Call | When |
 |---|---|
-| `POST /v1/checkout/sessions` | Checkout. Body: `ui_mode: Embedded`, `allowed_origin`, `amount`, `currency`, `line_items`, `customer_reference`, `reference`, `return_url`. Returns the `client_secret` the page opens with `@boomfi-sdk/connect-web`. |
+| `POST /v1/checkout/sessions` | Checkout. Body: `amount`, `currency`, `line_items`, `customer_reference`, `reference`, plus the mode fields below. |
 | `GET /v1/checkout/sessions/{id}` | After payment. The shop fulfils when `status` is `Complete` and amount, currency and `customer_reference` match the order. |
+
+| `ui_mode` | Extra fields | Response used | Payer returns to |
+|---|---|---|---|
+| `Embedded` | `allowed_origin`, `return_url` | `client_secret`, opened with `@boomfi-sdk/connect-web` | Stays on the shop |
+| `Hosted` | `success_url`, `cancel_url` | `url`, redirect the browser to it | `success_url`, or `cancel_url` on Back |
 
 ## Knowing when the session completes
 

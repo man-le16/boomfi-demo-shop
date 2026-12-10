@@ -74,3 +74,6 @@ export interface Order {
   trackingNumber?: string;
   events: OrderEvent[];
 }
+
+// How the checkout is presented: BoomFi's own page, or an overlay on this shop.
+export type UiMode = "Hosted" | "Embedded";

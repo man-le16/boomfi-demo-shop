@@ -6,12 +6,15 @@ import { getEnvStatus } from "@/lib/env";
 import { getOrder, listOrdersFor, note, reconcileIfStale, saveOrder, settle } from "@/lib/orders";
 import { money } from "@/lib/pricing";
 import { customerReferenceFor, ensureVisitorId, getVisitorId } from "@/lib/visitor";
-import type { CartItem } from "@/types";
+import type { CartItem, UiMode } from "@/types";
 
-export type StartCheckoutResult = { clientSecret: string; orderId: string } | { error: string };
+export type StartCheckoutResult =
+  | { url: string } // Hosted
+  | { clientSecret: string; orderId: string } // Embedded
+  | { error: string };
 
 // Runs on the server: the API key and the price list never leave it.
-export async function startCheckout(input: { items: CartItem[] }): Promise<StartCheckoutResult> {
+export async function startCheckout(input: { items: CartItem[]; uiMode: UiMode }): Promise<StartCheckoutResult> {
   const status = getEnvStatus();
   if (!status.ok) return { error: status.error };
 
@@ -19,14 +22,18 @@ export async function startCheckout(input: { items: CartItem[] }): Promise<Start
   if (typeof order === "string") return { error: order };
   note(order, "order", "Order created in the shop", { total: money(order.totalCents) });
 
-  const request = sessionRequest(order, status.env.publicUrl);
+  const request = sessionRequest(order, status.env.publicUrl, input.uiMode === "Hosted" ? "Hosted" : "Embedded");
   try {
     note(order, "api", "POST /checkout/sessions", request);
     const session = await createSession(request);
     order.sessionId = session.id;
-    // The client secret is returned once and is never stored or logged.
+    // The client secret, and the url that carries it, are returned once: never stored or logged.
     note(order, "api", `Session created: ${session.id}`, { status: session.status, ui_mode: request.ui_mode });
     saveOrder(order);
+    if (request.ui_mode === "Hosted") {
+      if (!session.url) throw new BoomfiError("The API returned no hosted checkout url", 502);
+      return { url: session.url };
+    }
     if (!session.client_secret) throw new BoomfiError("The API returned no client secret", 502);
     return { clientSecret: session.client_secret, orderId: order.id };
   } catch (err) {

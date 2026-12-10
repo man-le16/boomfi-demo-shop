@@ -4,7 +4,7 @@ import { CURRENCY, money, shippingFor } from "./pricing";
 import { newOrderId } from "./orders";
 import { customerReferenceFor } from "./visitor";
 import type { CreateSessionRequest, LineItemRequest } from "./boomfi";
-import type { CartItem, Order, OrderLine } from "@/types";
+import type { CartItem, Order, OrderLine, UiMode } from "@/types";
 
 // Prices come from the catalogue here, never from the request.
 export function buildOrder(items: CartItem[], visitorId: string): Order | string {
@@ -38,7 +38,7 @@ export function buildOrder(items: CartItem[], visitorId: string): Order | string
   };
 }
 
-export function sessionRequest(order: Order, publicUrl: string): CreateSessionRequest {
+export function sessionRequest(order: Order, publicUrl: string, uiMode: UiMode): CreateSessionRequest {
   // Line items must sum to amount, so shipping is a line of its own.
   const line_items: LineItemRequest[] = order.lines.map((l) => ({
     name: l.name,
@@ -50,16 +50,15 @@ export function sessionRequest(order: Order, publicUrl: string): CreateSessionRe
   if (order.shippingCents > 0) {
     line_items.push({ name: "Shipping", unit_amount: money(order.shippingCents), quantity: 1, currency: order.currency });
   }
-  return {
-    ui_mode: "Embedded",
-    allowed_origin: publicUrl,
+  const session = {
     amount: money(order.totalCents),
     currency: order.currency,
     line_items,
     customer_reference: order.customerReference,
     reference: order.id,
-    return_url: `${publicUrl}/order/${order.id}`,
-    // success_url: `${publicUrl}/order/${order.id}`,
-    // cancel_url: `${publicUrl}/cart?cancelled=1`,
   };
+  const orderUrl = `${publicUrl}/order/${order.id}`;
+  return uiMode === "Hosted"
+    ? { ...session, ui_mode: "Hosted", success_url: orderUrl, cancel_url: `${publicUrl}/cart?cancelled=1` }
+    : { ...session, ui_mode: "Embedded", allowed_origin: publicUrl, return_url: orderUrl };
 }

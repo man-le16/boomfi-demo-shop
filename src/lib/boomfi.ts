@@ -12,16 +12,24 @@ export interface LineItemRequest {
   currency: string;
 }
 
-export interface CreateSessionRequest {
-  ui_mode: "Embedded";
-  allowed_origin: string; // the page that frames the checkout
+interface SessionRequestBase {
   amount: string;
   currency: string;
   line_items: LineItemRequest[];
   customer_reference: string;
   reference: string; // our order id: repeating a create with the same reference is idempotent
-  return_url: string; // where an exchange sends the payer back
 }
+
+// The API refuses a field that belongs to the other mode.
+export type CreateSessionRequest = SessionRequestBase &
+  (
+    | { ui_mode: "Hosted"; success_url: string; cancel_url: string }
+    | {
+        ui_mode: "Embedded";
+        allowed_origin: string; // the page that frames the checkout
+        return_url: string; // where an exchange sends the payer back
+      }
+  );
 
 export interface Session {
   id: string; // cs_...
@@ -33,8 +41,9 @@ export interface Session {
   reference?: string;
   payment_id?: string;
   completed_at?: string;
-  // Create response only, and only once: what the browser SDK opens the checkout with.
+  // Create response only, and only once. url is Hosted only: the page to send the payer to.
   client_secret?: string;
+  url?: string;
 }
 
 export class BoomfiError extends Error {

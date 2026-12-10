@@ -9,21 +9,29 @@ import { CURRENCY, FREE_SHIPPING_OVER_CENTS, shippingFor, usd } from "@/lib/pric
 import { TrashIcon } from "./Icons";
 import { useShop } from "./ShopProvider";
 import { TeeImage } from "./TeeImage";
+import type { UiMode } from "@/types";
 import { btnBlock, btnLg, btnPrimary, h2, notice, noticeError, panel, section, wrap } from "./ui";
 
 const smallStepBtn = "h-8 w-8 text-lg";
 
 type OpenedCheckout = { clientSecret: string; orderId: string; cart: unknown };
 
-export function CartView() {
+const MODES: { value: UiMode; label: string; step: string }[] = [
+  { value: "Embedded", label: "On this page", step: "You pay in the BoomFi checkout on this page (TEST)." },
+  { value: "Hosted", label: "BoomFi page", step: "You pay on the BoomFi hosted checkout (TEST)." },
+];
+
+export function CartView({ cancelled }: { cancelled: boolean }) {
   const { cart, subtotalCents, setQty, remove } = useShop();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const inFlight = useRef(false); // state updates are async, a ref stops a double click
   const [unfinished, setUnfinished] = useState<OpenedCheckout | null>(null);
-  const resumable = unfinished?.cart === cart ? unfinished : null; // a changed cart needs a new session
+  const [uiMode, setUiMode] = useState<UiMode>("Embedded");
+  // A changed cart or mode needs a new session.
+  const resumable = uiMode === "Embedded" && unfinished?.cart === cart ? unfinished : null;
 
-  // Coming back from the order page with Back restores this page from the bfcache.
+  // Coming back from the hosted page or the order page with Back restores this page from the bfcache.
   useEffect(() => {
     const reset = (e: PageTransitionEvent) => {
       if (e.persisted) {
@@ -69,12 +77,13 @@ export function CartView() {
     setBusy(true);
     setError("");
     if (resumable) return openCheckout(resumable);
-    const result = await startCheckout({ items: cart });
+    const result = await startCheckout({ items: cart, uiMode });
     if ("error" in result) {
       setError(result.error);
       ready();
       return;
     }
+    if ("url" in result) return window.location.assign(result.url);
     openCheckout({ ...result, cart });
   };
 
@@ -82,6 +91,7 @@ export function CartView() {
     return (
       <div className={`${wrap} ${section}`}>
         <h2 className={h2}>Your cart</h2>
+        {cancelled && <div className={notice}>Checkout cancelled. Your cart is still here.</div>}
         <div className={notice}>
           Your cart is empty. <Link href="/shop" className="text-brand underline">Find a T-shirt</Link>
         </div>
@@ -92,6 +102,7 @@ export function CartView() {
   return (
     <div className={`${wrap} ${section}`}>
       <h2 className={h2}>Your cart</h2>
+      {cancelled && <div className={notice}>You left the checkout. Your cart is unchanged, try again whenever you like.</div>}
       <div className="mt-5 grid items-start gap-8 lg:grid-cols-[1fr_380px]">
         <div>
           {lines.map(({ p, size, quantity }) => (
@@ -141,6 +152,15 @@ export function CartView() {
               {usd(total)} {CURRENCY}
             </span>
           </div>
+          <fieldset className="mb-3.5 flex gap-4 text-sm" disabled={busy}>
+            <legend className="mb-1.5 font-semibold">Pay</legend>
+            {MODES.map((m) => (
+              <label key={m.value} className="flex items-center gap-1.5">
+                <input type="radio" name="uiMode" checked={uiMode === m.value} onChange={() => setUiMode(m.value)} />
+                {m.label}
+              </label>
+            ))}
+          </fieldset>
           <button className={`${btnPrimary} ${btnLg} ${btnBlock}`} disabled={busy} onClick={checkout}>
             {busy ? "Opening checkout..." : resumable ? "Continue payment" : "Checkout with BoomFi"}
           </button>
@@ -155,7 +175,7 @@ export function CartView() {
           {error && <div className={noticeError}>{error}</div>}
           <ol className="mt-[18px] list-decimal pl-[18px] text-sm leading-relaxed text-muted">
             <li>Our server opens a checkout session for this cart.</li>
-            <li>You pay in the BoomFi checkout on this page (TEST).</li>
+            <li>{MODES.find((m) => m.value === uiMode)?.step}</li>
             <li>The session completes and we fulfil the order.</li>
           </ol>
         </aside>
